@@ -221,3 +221,7 @@ __marimo__/
 runs/
 data/synthetic/*.csv
 data/synthetic/*.jsonl
+adapter_*
+gguf_*
+*.zip
+*.gguf

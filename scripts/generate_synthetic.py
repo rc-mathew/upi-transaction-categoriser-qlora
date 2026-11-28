@@ -100,6 +100,21 @@ DIVIDEND_PAYERS = [("Reliance Industries", "RELIANCE INDUSTRIES"), ("Wipro", "WI
                    ("Coal India", "COAL INDIA LTD"), ("NTPC", "NTPC LTD"), ("Power Grid", "POWER GRID CORP"), ("Tata Motors", "TATA MOTORS LTD")]
 CASHBACK = [("PhonePe", "PHONEPE CASHBACK", "cashback@ybl"), ("CRED", "CRED CASHBACK", "cred.club@axisbank"),
             ("Google Pay", "GOOGLE PAY REWARDS", "gpayrewards@okaxis"), ("Amazon", "AMAZON PAY CASHBACK", "amazonupi@apl")]
+# Descriptor words for invented local merchants (the long tail real statements are full of)
+LONG_TAIL_SHARE = 0.35
+LONG_TAIL = {
+    "Food & dining": ["CAFE", "RESTAURANT", "BIRYANI HOUSE", "BAKERY", "KITCHEN", "DHABA", "TIFFIN CENTRE"],
+    "Groceries": ["SUPERMARKET", "PROVISION STORES", "FRESH MART", "KIRANA STORE", "VEGETABLES", "DAIRY"],
+    "Shopping": ["FASHIONS", "ELECTRONICS", "TEXTILES", "FOOTWEAR", "MOBILES", "GIFT CENTRE"],
+    "Travel & transport": ["TRAVELS", "CABS", "FUELS", "TOURS", "AUTO SERVICE", "PETROL BUNK"],
+    "Bills & utilities": ["BROADBAND", "CABLE NET", "GAS AGENCY", "FIBERNET"],
+    "Entertainment & subscriptions": ["CINEMAS", "GAMING ZONE", "MULTIPLEX", "PLAY ARENA"],
+    "Health": ["PHARMA", "MEDICALS", "CLINIC", "DIAGNOSTICS", "HOSPITAL", "DENTAL CARE"],
+    "Investments": ["CAPITAL", "SECURITIES", "WEALTH", "BROKING"],
+    "Loan EMI": ["FINANCE", "FINCORP", "CREDIT", "LOANS"],
+    "Insurance": ["INSURANCE", "GENERAL INSURANCE", "LIFE INSURANCE"],
+    "Rent": ["LIVING", "STAYS", "PG", "CO-LIVING"],
+}
 NOTES = ["Payment", "UPI", "Paid", "NA", "Payment fo", "Paid via", "order", "Pay", "Sent"]
 
 
@@ -129,8 +144,21 @@ class Gen:
 
     def merchant(self, cat):
         mccs, pool = MERCHANTS[cat]
+        if cat in LONG_TAIL and self.r.random() < LONG_TAIL_SHARE:
+            return self.r.choice(mccs), self.invented(cat)
         pool = [m for m in pool if m[0] not in self.unseen]
         return self.r.choice(mccs), self.r.choice(pool)
+
+    def invented(self, cat):
+        """A one-off local business, so the model learns to copy names it has never seen
+        instead of recalling a fixed list. The descriptor word carries the category."""
+        while True:
+            base = self.r.choice([self.fake.last_name(), self.fake.first_name(), self.fake.city()]).upper()
+            name = f"{base} {self.r.choice(LONG_TAIL[cat])}".replace(".", "")
+            canon = " ".join(w.capitalize() for w in name.split())
+            if canon not in self.unseen:
+                vpa = name.lower().replace(" ", "")[:16] + self.r.choice(["", self.d(2), self.d(3)]) + "@" + self.r.choice(["okbizaxis", "ybl", "paytm", "icici", "hdfcbank", "axl"])
+                return canon, name, vpa
 
     # --- channel layouts: return narration text for a bank format ---
     def upi(self, bank, name, vpa, note, mcc, credit, p2p):
