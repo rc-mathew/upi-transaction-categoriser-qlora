@@ -1,6 +1,6 @@
 # UPI Transaction Categoriser (QLoRA)
 
-> **Work in progress.** Data, test set, baselines and the first QLoRA run are done; CPU serving is next.
+> **Work in progress.** Data, test set, baselines and two QLoRA runs are done; laptop CPU serving is next.
 > This README is updated as each stage finishes.
 
 A small open model (Qwen2.5 1.5B), fine-tuned with QLoRA, that turns raw Indian bank and UPI
@@ -25,20 +25,28 @@ compete with a large hosted LLM on cost, and it keeps transaction data on the ba
 | Synthetic training data generator (24k rows) | Done |
 | Baselines: TF-IDF + logistic regression, Gemini few-shot | Done |
 | QLoRA fine-tune on Kaggle (T4), first run | Done |
-| Improve synthetic data variety, second run | Next |
-| 4-bit GGUF export, CPU latency, Hugging Face model card and demo | Planned |
+| Second run: more varied synthetic merchants, GGUF export | Done |
+| CPU latency with Ollama, Hugging Face model card and demo | Next |
 
 ## Results so far
 
 All approaches are scored on the same hand-labelled test set, never on synthetic data.
 
-| Metric | TF-IDF + LR | Gemini 3.5 Flash-Lite (8-shot) | Fine-tuned Qwen2.5 1.5B |
-|---|---|---|---|
-| Category macro-F1 (95% CI) | 0.85 (0.79–0.88) | 0.92–0.97 | 0.92 (0.88–0.95) |
-| Macro-F1, real bank layouts only (35 rows) | 0.85 | 0.60 | 0.74 |
-| Macro-F1, merchants unseen in training | 0.62 | 0.96 | 0.82 |
-| Merchant name, exact / lenient match | 0.66 / 0.66 | 0.87 / 0.93 | 0.86 / 0.89 |
-| JSON validity | 1.00 | 1.00 | 1.00 |
+| Metric | TF-IDF + LR | Gemini 3.5 Flash-Lite (8-shot) | Qwen2.5 1.5B, run 1 | **Qwen2.5 1.5B, run 2** |
+|---|---|---|---|---|
+| Category macro-F1 (95% CI) | 0.87 (0.82–0.91) | 0.92–0.97 | 0.92 (0.88–0.95) | **0.93 (0.89–0.96)** |
+| Macro-F1, real bank layouts only (35 rows) | 0.85 | 0.60 | 0.74 | **0.84** |
+| Macro-F1, merchants unseen in training | 0.71 | 0.96 | 0.82 | 0.82 |
+| Merchant name, exact / lenient match | 0.65 / 0.65 | 0.87 / 0.93 | 0.86 / 0.89 | 0.83 / 0.90 |
+| JSON validity | 1.00 | 1.00 | 1.00 | 1.00 |
+
+TF-IDF is shown trained on the run 2 training data, so both use the same data.
+
+**Run 2** kept the same settings but made 35% of training merchants invented local businesses
+(about 5,500 distinct merchants), so the model learns to copy names it has never seen. That lifted
+the real-layout score from 0.74 to 0.84, now level with TF-IDF and well ahead of Gemini, with the
+overall score unchanged within noise. Exact merchant match dipped while lenient match rose: the model
+now copies more of the name (e.g. "Lenskart Solutions" for "Lenskart").
 
 **First fine-tuning run** (rank 16, learning rate 2e-4, 1 epoch, 33 minutes on one T4).
 
