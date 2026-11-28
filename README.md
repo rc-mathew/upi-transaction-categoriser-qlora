@@ -1,6 +1,6 @@
 # UPI Transaction Categoriser (QLoRA)
 
-> **Work in progress.** Data, test set and baselines are done; fine-tuning is next.
+> **Work in progress.** Data, test set, baselines and the first QLoRA run are done; CPU serving is next.
 > This README is updated as each stage finishes.
 
 A small open model (Qwen2.5 1.5B), fine-tuned with QLoRA, that turns raw Indian bank and UPI
@@ -24,7 +24,8 @@ compete with a large hosted LLM on cost, and it keeps transaction data on the ba
 | Hand-labelled test set (217 rows) | Done |
 | Synthetic training data generator (24k rows) | Done |
 | Baselines: TF-IDF + logistic regression, Gemini few-shot | Done |
-| QLoRA fine-tune on Kaggle (T4) | Next |
+| QLoRA fine-tune on Kaggle (T4), first run | Done |
+| Improve synthetic data variety, second run | Next |
 | 4-bit GGUF export, CPU latency, Hugging Face model card and demo | Planned |
 
 ## Results so far
@@ -33,17 +34,26 @@ All approaches are scored on the same hand-labelled test set, never on synthetic
 
 | Metric | TF-IDF + LR | Gemini 3.5 Flash-Lite (8-shot) | Fine-tuned Qwen2.5 1.5B |
 |---|---|---|---|
-| Category macro-F1 (95% CI) | 0.85 (0.79–0.88) | 0.92–0.97 | — |
-| Macro-F1, real bank layouts only (35 rows) | 0.85 | 0.60 | — |
-| Macro-F1, merchants unseen in training | 0.62 | 0.96 | — |
-| Merchant name, exact / lenient match | 0.66 / 0.66 | 0.87 / 0.93 | — |
-| JSON validity | 1.00 | 1.00 | — |
+| Category macro-F1 (95% CI) | 0.85 (0.79–0.88) | 0.92–0.97 | 0.92 (0.88–0.95) |
+| Macro-F1, real bank layouts only (35 rows) | 0.85 | 0.60 | 0.74 |
+| Macro-F1, merchants unseen in training | 0.62 | 0.96 | 0.82 |
+| Merchant name, exact / lenient match | 0.66 / 0.66 | 0.87 / 0.93 | 0.86 / 0.89 |
+| JSON validity | 1.00 | 1.00 | 1.00 |
 
-**Early reading.** Gemini is strong overall and on unseen merchants, but drops sharply on real
-Federal Bank lines, where many UPI payments carry no merchant name and only a merchant category
-code (MCC) shows the category. TF-IDF cannot name merchants it never saw. The fine-tuned model's
-target is to come close to Gemini overall and beat it on real layouts, at no API cost. The
-real-layout slice is only 35 rows, so treat that gap as a strong signal, not a proven result.
+**First fine-tuning run** (rank 16, learning rate 2e-4, 1 epoch, 33 minutes on one T4).
+
+- Overall, the fine-tuned 1.5B model (0.92) is close to Gemini: their confidence intervals overlap,
+  so the gap is not clearly real at 217 rows. It is well ahead of TF-IDF (0.85).
+- On real Federal Bank lines it beats Gemini (0.74 vs 0.60) but trails TF-IDF (0.85). Many of these
+  lines carry no merchant name, only a merchant category code (MCC).
+- It is weakest on merchants it never saw: it sometimes garbles their names (e.g. "Kuvera" became
+  "Kuvvara MF") or picks the wrong category.
+- Validation loss on held-out synthetic rows fell to 0.0008, so the model has learned the synthetic
+  templates almost perfectly. The remaining errors come from the gap between synthetic and real
+  narrations, which points to more varied training data rather than longer training.
+- No sign of forgetting: three unrelated questions got the same answers before and after training.
+
+The real-layout slice is only 35 rows, so treat those differences as signals, not proven results.
 
 ## Data
 
