@@ -113,6 +113,14 @@ python scripts/gemini_fewshot.py data/test/test.csv runs/gemini.csv --model gemi
 cd src && python -m categoriser.evaluate ../data/test/test.csv ../runs/tfidf.csv
 ```
 
+Laptop CPU serving (needs [Ollama](https://ollama.com) and the GGUF from the notebook saved as
+`models/upi-categoriser-q4_k_m.gguf`):
+
+```bash
+ollama create upi-categoriser -f Modelfile
+python scripts/ollama_predict.py data/test/test.csv runs/qwen_ollama.csv
+```
+
 Fine-tuning: [`notebooks/finetune_qlora.ipynb`](notebooks/finetune_qlora.ipynb), run on Kaggle
 with a T4 GPU.
 
