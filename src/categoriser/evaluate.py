@@ -78,6 +78,8 @@ def score(gold_rows, outputs):
     if real:
         result["real_layout_n"] = len(real)
         result["real_layout_macro_f1"] = macro_f1([gold[i] for i in real], [pred[i] for i in real])
+        # 35 rows spread over ~12 classes: one row moves macro-F1 by several points, so report accuracy too
+        result["real_layout_accuracy"] = float(np.mean([gold[i] == pred[i] for i in real]))
     return result
 
 

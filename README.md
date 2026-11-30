@@ -1,6 +1,6 @@
 # UPI Transaction Categoriser (QLoRA)
 
-> **Work in progress.** Data, test set, baselines and two QLoRA runs are done; laptop CPU serving is next.
+> **Work in progress.** Data, test set, baselines and two QLoRA runs and laptop CPU serving are done; publishing is next.
 > This README is updated as each stage finishes.
 
 A small open model (Qwen2.5 1.5B), fine-tuned with QLoRA, that turns raw Indian bank and UPI
@@ -26,21 +26,32 @@ compete with a large hosted LLM on cost, and it keeps transaction data on the ba
 | Baselines: TF-IDF + logistic regression, Gemini few-shot | Done |
 | QLoRA fine-tune on Kaggle (T4), first run | Done |
 | Second run: more varied synthetic merchants, GGUF export | Done |
-| CPU latency with Ollama, Hugging Face model card and demo | Next |
+| 4-bit GGUF on laptop CPU with Ollama: scores and latency | Done |
+| Hugging Face model card, dataset card and demo | Next |
 
 ## Results so far
 
 All approaches are scored on the same hand-labelled test set, never on synthetic data.
 
-| Metric | TF-IDF + LR | Gemini 3.5 Flash-Lite (8-shot) | Qwen2.5 1.5B, run 1 | **Qwen2.5 1.5B, run 2** |
-|---|---|---|---|---|
-| Category macro-F1 (95% CI) | 0.87 (0.82–0.91) | 0.92–0.97 | 0.92 (0.88–0.95) | **0.93 (0.89–0.96)** |
-| Macro-F1, real bank layouts only (35 rows) | 0.85 | 0.60 | 0.74 | **0.84** |
-| Macro-F1, merchants unseen in training | 0.71 | 0.96 | 0.82 | 0.82 |
-| Merchant name, exact / lenient match | 0.65 / 0.65 | 0.87 / 0.93 | 0.86 / 0.89 | 0.83 / 0.90 |
-| JSON validity | 1.00 | 1.00 | 1.00 | 1.00 |
+| Metric | TF-IDF + LR | Gemini 3.5 Flash-Lite (8-shot) | Qwen2.5 1.5B run 1 (GPU) | Qwen2.5 1.5B run 2 (GPU) | **Run 2, 4-bit GGUF on laptop CPU** |
+|---|---|---|---|---|---|
+| Category macro-F1 (95% CI) | 0.87 (0.82–0.91) | 0.95 (0.92–0.97) | 0.92 (0.88–0.95) | 0.93 (0.89–0.96) | **0.92 (0.88–0.95)** |
+| Real bank layouts (35 rows): correct / macro-F1 | 30 / 0.85 | 25 / 0.60 | 31 / 0.74 | — / 0.84 | **29 / 0.68** |
+| Macro-F1, merchants unseen in training | 0.71 | 0.96 | 0.82 | 0.82 | **0.85** |
+| Merchant name, exact / lenient match | 0.65 / 0.65 | 0.87 / 0.93 | 0.86 / 0.89 | 0.83 / 0.90 | **0.78 / 0.87** |
+| JSON validity | 1.00 | 1.00 | 1.00 | 1.00 | **0.995** (1 of 217) |
+| Latency per transaction (median) | 0.2 ms | 1.4 s (p95 5.2 s), API | — | — | **3.7 s** (p95 4.0 s), 8 GB laptop CPU |
+| Cost and data location | free, local | ~930 input + 30 output tokens per transaction, data sent to Google | — | — | **₹0, data never leaves the machine** |
 
 TF-IDF is shown trained on the run 2 training data, so both use the same data.
+
+**On the laptop.** The run 2 model, quantised to 4-bit (986 MB) and served with Ollama, keeps its
+overall score (0.92) and unseen-merchant score (0.85) but loses a little on merchant names and on
+the real-layout slice (29 of 35 correct; one output used a channel value outside the schema). The
+real-layout slice is so small that one row moves its macro-F1 by several points, which is why the
+row count is shown too: 25 (Gemini) to 31 (run 1 on GPU) correct is a spread of a few rows, not a
+proven ranking. At 3.7 s per transaction on a laptop CPU, 1,000 transactions take about an hour,
+which suits overnight batch categorisation, not real-time use.
 
 **Run 2** kept the same settings but made 35% of training merchants invented local businesses
 (about 5,500 distinct merchants), so the model learns to copy names it has never seen. That lifted
