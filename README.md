@@ -1,5 +1,16 @@
 # UPI Transaction Categoriser (QLoRA)
 
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Model on HF](https://img.shields.io/badge/%F0%9F%A4%97%20Model-Qwen2.5--1.5B%20QLoRA-yellow)](https://huggingface.co/rc-mathew/upi-transaction-categoriser-qwen2.5-1.5b)
+[![Dataset on HF](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-24k%20synthetic-yellow)](https://huggingface.co/datasets/rc-mathew/upi-transaction-narrations-synthetic)
+[![GGUF](https://img.shields.io/badge/GGUF-Q4__K__M%20986%20MB-blueviolet)](https://huggingface.co/rc-mathew/upi-transaction-categoriser-qwen2.5-1.5b/tree/main)
+[![Ollama](https://img.shields.io/badge/Ollama-laptop%20CPU-black?logo=ollama)](Modelfile)
+[![Unsloth](https://img.shields.io/badge/Fine--tuned%20with-Unsloth%20%2B%20TRL-orange)](notebooks/finetune_qlora.ipynb)
+[![Kaggle](https://img.shields.io/badge/Trained%20on-Kaggle%20T4-20BEFF?logo=kaggle&logoColor=white)](notebooks/finetune_qlora.ipynb)
+[![Macro-F1](https://img.shields.io/badge/macro--F1-0.92-brightgreen)](#results)
+[![Cost](https://img.shields.io/badge/inference%20cost-%E2%82%B90-brightgreen)](#results)
+
 > **Status:** complete. Data, test set, baselines, two QLoRA runs, laptop CPU serving and Hugging Face release are done.
 
 A small open model (Qwen2.5 1.5B), fine-tuned with QLoRA, that turns raw Indian bank and UPI
@@ -37,7 +48,7 @@ compete with a large hosted LLM on cost, and it keeps transaction data on the ba
 | Model and dataset on Hugging Face, recorded demo | Done |
 | CV, LinkedIn, portfolio site | Next |
 
-## Results so far
+## Results
 
 All approaches are scored on the same hand-labelled test set, never on synthetic data.
 
