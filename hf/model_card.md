@@ -19,6 +19,8 @@ datasets:
 
 Turns a raw Indian bank or UPI statement line into structured fields, on a laptop CPU.
 
+![Demo on a laptop CPU](https://raw.githubusercontent.com/rc-mathew/upi-transaction-categoriser-qlora/main/docs/demo.gif)
+
 ```
 Input:  UPIOUT/618204417735/q512093847@ybl/Paid via /5814   (debit)
 Output: {"category": "Food & dining", "merchant": null, "channel": "UPI", "upi_type": "P2M"}

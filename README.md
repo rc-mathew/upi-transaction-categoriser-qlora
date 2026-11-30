@@ -1,6 +1,6 @@
 # UPI Transaction Categoriser (QLoRA)
 
-> **Work in progress.** Data, test set, baselines and two QLoRA runs and laptop CPU serving are done; publishing is next.
+> **Work in progress.** Data, test set, baselines and two QLoRA runs, laptop CPU serving and publishing are done.
 > This README is updated as each stage finishes.
 
 A small open model (Qwen2.5 1.5B), fine-tuned with QLoRA, that turns raw Indian bank and UPI
@@ -10,6 +10,14 @@ statement lines into structured fields, and runs on a laptop CPU.
 UPIOUT/618204417735/q512093847@ybl/Paid via /5814   (debit)
 → {"category": "Food & dining", "merchant": null, "channel": "UPI", "upi_type": "P2M"}
 ```
+
+![Demo: the fine-tuned model categorising five statement lines on a laptop CPU](docs/demo.gif)
+
+*Real time, 4-bit model on an 8 GB laptop CPU via Ollama. The first line shows a known weakness:
+on a name-less QR payment it invents a merchant ("/58") instead of returning null.*
+
+**Model:** [rc-mathew/upi-transaction-categoriser-qwen2.5-1.5b](https://huggingface.co/rc-mathew/upi-transaction-categoriser-qwen2.5-1.5b) ·
+**Dataset:** [rc-mathew/upi-transaction-narrations-synthetic](https://huggingface.co/datasets/rc-mathew/upi-transaction-narrations-synthetic)
 
 **Why it matters:** lenders score cash flow from categorised transactions when underwriting
 (for example through India's Account Aggregator system), and personal-finance apps need the
@@ -27,7 +35,8 @@ compete with a large hosted LLM on cost, and it keeps transaction data on the ba
 | QLoRA fine-tune on Kaggle (T4), first run | Done |
 | Second run: more varied synthetic merchants, GGUF export | Done |
 | 4-bit GGUF on laptop CPU with Ollama: scores and latency | Done |
-| Hugging Face model card, dataset card and demo | Next |
+| Model and dataset on Hugging Face, recorded demo | Done |
+| CV, LinkedIn, portfolio site | Next |
 
 ## Results so far
 
@@ -119,6 +128,7 @@ Laptop CPU serving (needs [Ollama](https://ollama.com) and the GGUF from the not
 ```bash
 ollama create upi-categoriser -f Modelfile
 python scripts/ollama_predict.py data/test/test.csv runs/qwen_ollama.csv
+python scripts/demo.py   # or: python scripts/demo.py "<narration>" debit
 ```
 
 Fine-tuning: [`notebooks/finetune_qlora.ipynb`](notebooks/finetune_qlora.ipynb), run on Kaggle
