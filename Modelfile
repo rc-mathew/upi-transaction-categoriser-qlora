@@ -1,0 +1,18 @@
+# Ollama recipe for the fine-tuned categoriser (run 2, Q4_K_M).
+# Put the downloaded GGUF at models/upi-categoriser-q4_k_m.gguf, then:
+#   ollama create upi-categoriser -f Modelfile
+FROM ./models/upi-categoriser-q4_k_m.gguf
+
+# Qwen2.5 chat format, matching the prompt the model was trained on (src/categoriser/prompt.py)
+TEMPLATE """{{ if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+SYSTEM """Categorise an Indian bank statement line. Reply with JSON only: {"category", "merchant", "channel", "upi_type"}."""
+
+PARAMETER temperature 0
+PARAMETER num_predict 64
+PARAMETER num_ctx 512
+PARAMETER stop "<|im_end|>"
