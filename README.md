@@ -1,6 +1,6 @@
 # UPI Transaction Categoriser (QLoRA)
 
-> **Work in progress.** Data, test set, baselines and two QLoRA runs, laptop CPU serving and publishing are done.
+> **Status:** complete. Data, test set, baselines, two QLoRA runs, laptop CPU serving and Hugging Face release are done.
 > This README is updated as each stage finishes.
 
 A small open model (Qwen2.5 1.5B), fine-tuned with QLoRA, that turns raw Indian bank and UPI
