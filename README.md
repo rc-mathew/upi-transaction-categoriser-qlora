@@ -1,5 +1,6 @@
 # UPI Transaction Categoriser (QLoRA)
 
+[![tests](https://github.com/rc-mathew/upi-transaction-categoriser-qlora/actions/workflows/tests.yml/badge.svg)](https://github.com/rc-mathew/upi-transaction-categoriser-qlora/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Model on HF](https://img.shields.io/badge/%F0%9F%A4%97%20Model-Qwen2.5--1.5B%20QLoRA-yellow)](https://huggingface.co/rc-mathew/upi-transaction-categoriser-qwen2.5-1.5b)
@@ -114,6 +115,15 @@ entries in seven bank layouts. Deterministic, so it is regenerated rather than c
 uses a test-set unseen merchant or reproduces a test narration.
 
 No real personal data is stored in this repository.
+
+## Reliability
+
+- **Validate and retry at serving time** ([`src/categoriser/client.py`](src/categoriser/client.py)): every model
+  output is checked against the schema; an invalid one is sent back once with the error, and two rules clean
+  valid-but-wrong fields (a merchant with no letters becomes null, e.g. the "/58" in the demo; `upi_type` only on UPI).
+  The results table above is the raw model, before this layer.
+- **15 tests in GitHub Actions** ([`tests/`](tests)): test-set schema and quotas, no leakage of test merchants or
+  narrations into the generator, generator determinism, scoring maths, and the retry logic with the model faked.
 
 ## How to run
 
