@@ -1,4 +1,6 @@
-"""Publish the model, the dataset and the demo Space to Hugging Face.
+"""Publish the model and the dataset to Hugging Face.
+
+(No Space: hosting a Gradio app needs a PRO subscription, so the demo is a recording in the README.)
 
 Run from the repo root after `hf auth login` (token type: Write) and with the GGUF at
 models/upi-categoriser-q4_k_m.gguf. Safe to re-run: repos are reused and files overwritten.
@@ -12,7 +14,6 @@ from huggingface_hub import HfApi
 USER = "rc-mathew"
 MODEL = f"{USER}/upi-transaction-categoriser-qwen2.5-1.5b"
 DATASET = f"{USER}/upi-transaction-narrations-synthetic"
-SPACE = f"{USER}/upi-transaction-categoriser"
 GGUF = "models/upi-categoriser-q4_k_m.gguf"
 
 api = HfApi()
@@ -35,7 +36,3 @@ api.create_repo(DATASET, repo_type="dataset", exist_ok=True)
 for local, remote in [("hf/dataset_card.md", "README.md"), ("data/synthetic/train.csv", "train.csv"), ("data/test/test.csv", "test.csv")]:
     api.upload_file(path_or_fileobj=local, path_in_repo=remote, repo_id=DATASET, repo_type="dataset")
 print("dataset:", f"https://huggingface.co/datasets/{DATASET}")
-
-api.create_repo(SPACE, repo_type="space", space_sdk="gradio", exist_ok=True)
-api.upload_folder(folder_path="space", repo_id=SPACE, repo_type="space")
-print("space:", f"https://huggingface.co/spaces/{SPACE}  (first build takes a few minutes)")
