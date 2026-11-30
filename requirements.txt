@@ -4,3 +4,4 @@ scikit-learn>=1.5
 faker>=26.0
 google-genai>=1.0
 mlflow>=2.14
+huggingface_hub>=0.30
